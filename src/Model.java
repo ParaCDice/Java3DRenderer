@@ -13,7 +13,7 @@ public class Model {
     // faces[0][1] = 2 = verticies[2]
     //
     private Point3D position;
-    private MatrixMath matMath = new MatrixMath();
+    private final MatrixMath matMath = new MatrixMath();
     private double totalRotationX;
     private double totalRotationY;
     private double totalRotationZ;

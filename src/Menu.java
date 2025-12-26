@@ -6,9 +6,9 @@ import java.awt.font.FontRenderContext;
 
 public class Menu {
 
-    private JFrame window = new JFrame();
+    private final JFrame window = new JFrame();
     //keyboardListener is for ease of access, if someone accidentally clicks ultimate tic-tac-toe, they can get back to the main menu.
-    private KeyListener keyboardListener = new KeyListener() {
+    private final KeyListener keyboardListener = new KeyListener() {
         @Override
         public void keyTyped(KeyEvent e){}
         @Override
@@ -22,7 +22,6 @@ public class Menu {
     };
     //Also for ease of access, if somebody wants to close the window without using the X button in the top right, they can just press the Escape key.
 
-    private MatrixMath matMath = new MatrixMath();
 
     public void run(){
         window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -48,12 +47,10 @@ public class Menu {
 
         JButton game2Button = new JButton("Exit");
         game2Button.setBounds((windowWidth/2)-50,(windowHeight/8)*5,100,40);
-        game2Button.addActionListener(_ ->{
-            System.exit(0);
-        });
+        game2Button.addActionListener(_ -> System.exit(0));
         window.add(game2Button);
 
-        JLabel title = new JLabel("Fuck Off ?");
+        JLabel title = new JLabel("3d Renderer ?");
         title.setFont(new Font("ComicSans",Font.BOLD,50));
         FontRenderContext titleFRC = title.getFontMetrics(title.getFont()).getFontRenderContext();
         int titleCenterX = (int) title.getFont().getStringBounds(title.getText(),titleFRC).getCenterX();

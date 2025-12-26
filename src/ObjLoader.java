@@ -2,11 +2,9 @@ import java.awt.*;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
-import java.util.Arrays;
 
 public class ObjLoader {
 
-    private static Model model;
     private static int vertexCount = 0;
     private static Point3D[] vertices = new Point3D[0];
     private static int facesCount = 0;
@@ -26,7 +24,7 @@ public class ObjLoader {
         } catch (IOException e) {
             System.err.println("Error reading the file: " + e.getMessage());
         }
-        model = new Model(vertices,faces);
+        Model model = new Model(vertices, faces);
         return model;
     }
 

@@ -8,11 +8,10 @@ import java.util.Timer;
 import java.util.TimerTask;
 
 public class TestGame extends JPanel implements Runnable {
-    private KeyHandler keyboardInstance = new KeyHandler();
-    private MouseHandler mouseInstance  = new MouseHandler();
+    private final KeyHandler keyboardInstance = new KeyHandler();
+    private final MouseHandler mouseInstance  = new MouseHandler();
     private BufferedImage stuff;
-    private Timer timer = new Timer();
-    private int pressDelayMS = 100;
+    private final Timer timer = new Timer();
     private boolean canPress = true;
 
     private final int originalTileSize = 32;
@@ -23,7 +22,6 @@ public class TestGame extends JPanel implements Runnable {
     private final int maxScreenRow = 9;
     private int screenWidth = tileSize * maxScreenCol;
     private int screenHeight = tileSize * maxScreenRow;
-    private boolean gameOver = false;
     private Duration deltaTime = Duration.ZERO;
 
     private Point mouseMovedCoords = new Point(0, 0);
@@ -186,6 +184,7 @@ public class TestGame extends JPanel implements Runnable {
                 selectedModel.resetToOrigin();
             }
 
+            int pressDelayMS = 100;
             timer.schedule(new TimerTask() {
                 @Override
                 public void run() {
@@ -222,11 +221,7 @@ public class TestGame extends JPanel implements Runnable {
     }
 
     private boolean isMouseCoordInWindow(Point coords){
-        if(coords.x<=screenWidth-1 && coords.x>=0 && coords.y<=screenHeight-1 && coords.y>=0){
-            return true;
-        }else{
-            return false;
-        }
+        return coords.x <= screenWidth - 1 && coords.x >= 0 && coords.y <= screenHeight - 1 && coords.y >= 0;
     }
 
 

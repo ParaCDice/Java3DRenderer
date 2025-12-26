@@ -8,14 +8,6 @@ public class Point3D{
         setLocation(x,y,z);
     }
 
-    public Point3D(double[] matRow){
-        if(matRow.length>4 || matRow.length<3){
-            setLocation(0,0,0);
-        }else{
-            setLocation(matRow[0],matRow[1],matRow[2]);
-        }
-    }
-
     public Point3D(double[][] matCol){
         if(matCol.length>4 || matCol.length<3){
             setLocation(0,0,0);
@@ -52,10 +44,6 @@ public class Point3D{
         setX(x);
         setY(y);
         setZ(z);
-    }
-
-    public Point3D getLocation(){
-        return new Point3D(getX(),getY(),getZ());
     }
 
     public void translate(double dx, double dy, double dz){

@@ -2,7 +2,7 @@ import java.awt.*;
 
 public class Camera {
 
-    private MatrixMath matMath = new MatrixMath();
+    private final MatrixMath matMath = new MatrixMath();
     private Point3D position;
     private Point3D lookPoint;
     private double fov;

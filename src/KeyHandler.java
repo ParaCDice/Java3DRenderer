@@ -87,11 +87,7 @@ public class KeyHandler extends KeyAdapter implements KeyListener {
      * @return true if char is inside keyCodesCurrentPressed, else false.
      */
     public boolean isKeyAlreadyPressed(KeyEvent e) {
-        if (findKeyIndex(e) == -1) {
-            return false;
-        }else{
-            return true;
-        }
+        return findKeyIndex(e) != -1;
     }
 
     public int isKeyAlreadyPressed(char c){
@@ -103,11 +99,7 @@ public class KeyHandler extends KeyAdapter implements KeyListener {
     }
 
     public boolean isKeyAlreadyPressed(int code){
-        if (findKeyIndexByCode(code) == -1) {
-            return false;
-        }else{
-            return true;
-        }
+        return findKeyIndexByCode(code) != -1;
     }
 
     /**

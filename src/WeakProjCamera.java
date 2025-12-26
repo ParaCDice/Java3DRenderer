@@ -1,11 +1,9 @@
 import java.awt.*;
-import java.awt.geom.Point2D;
 
 public class WeakProjCamera {
 
-    private MatrixMath matMath = new MatrixMath();
     private float focalLength;
-    private Dimension windowSize = new Dimension(0,0);
+    private Dimension windowSize;
 
     public WeakProjCamera(Dimension windowSize,float focalLength){
         this.windowSize = windowSize;

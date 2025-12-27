@@ -123,10 +123,10 @@ public class TestGame extends JPanel implements Runnable {
             double isX = keyboardInstance.isKeyAlreadyPressed('x')*0.1;
             double isC = keyboardInstance.isKeyAlreadyPressed('c')*0.1;
 
-            double isLeftArrow = keyboardInstance.isKeyAlreadyPressed(37) ? 1 : 0;
-            double isUpArrow = keyboardInstance.isKeyAlreadyPressed(38) ? 0.1 : 0;
-            double isRightArrow = keyboardInstance.isKeyAlreadyPressed(39) ? 1 : 0;
-            double isDownArrow = keyboardInstance.isKeyAlreadyPressed(40) ? 0.1 : 0;
+            double isLeftArrow = keyboardInstance.isKeyAlreadyPressed(37) ? 0.2 : 0;
+            double isUpArrow = keyboardInstance.isKeyAlreadyPressed(38) ? 0.2 : 0;
+            double isRightArrow = keyboardInstance.isKeyAlreadyPressed(39) ? 0.2 : 0;
+            double isDownArrow = keyboardInstance.isKeyAlreadyPressed(40) ? 0.2 : 0;
 
             double isKeyPadLeftArrow = keyboardInstance.isKeyAlreadyPressed(100) ? 1 : 0;
             double isKeyPadUpArrow = keyboardInstance.isKeyAlreadyPressed(104) ? 1 : 0;
@@ -135,48 +135,16 @@ public class TestGame extends JPanel implements Runnable {
             double isKeyPadSeven = keyboardInstance.isKeyAlreadyPressed(103) ? 1 : 0;
             double isKeyPadNine = keyboardInstance.isKeyAlreadyPressed(105) ? 1 : 0;
 
-            realCam.MoveCameraWithoutLookPoint(new Point3D((isKeyPadLeftArrow-isKeyPadRightArrow),(isKeyPadUpArrow-isKeyPadDownArrow),(isKeyPadSeven-isKeyPadNine)));
+            realCam.MovePosition(new Point3D((isKeyPadRightArrow-isKeyPadLeftArrow),(isKeyPadDownArrow-isKeyPadUpArrow),(isKeyPadNine-isKeyPadSeven)));
+            System.out.println(realCam.getPosition());
+            realCam.MoveLookPoint(new Point3D((isRightArrow-isLeftArrow),(isDownArrow-isUpArrow),0));
+            System.out.println(realCam.getLookPoint());
 
 
 
 //            for (KeyEvent keyE: keyboardInstance.getCurrentKeysPressed()){
 //                System.out.println(keyE.getKeyCode());
 //            }
-            int lastModelindex = modelIndex;
-            modelIndex+= (int) isRightArrow;
-            if(modelIndex>0){
-                modelIndex-= (int) isLeftArrow;
-            }
-
-            if(lastModelindex!=modelIndex){
-            switch(modelIndex){
-                case 1:{
-                    Point3D currentPos = selectedModel.getPosition();
-                    selectedModel = pomni;
-                    selectedModel.resetToOrigin();
-                    selectedModel.translate(currentPos);
-                    break;
-                }
-                case 2:{
-                    Point3D currentPos = selectedModel.getPosition();
-                    selectedModel = manModel;
-                    selectedModel.resetToOrigin();
-                    selectedModel.translate(currentPos);
-                    break;
-                }
-                case 3:{
-                    Point3D currentPos = selectedModel.getPosition();
-                    selectedModel = blenderCube;
-                    selectedModel.resetToOrigin();
-                    selectedModel.translate(currentPos);
-                    break;
-                }
-                default: {
-                    modelIndex = 0;
-                    break;
-                }
-            }
-            }
 
             selectedModel.translate(new Point3D((isD-isA),(isS-isW),(isX-isC)));
 
@@ -229,18 +197,25 @@ public class TestGame extends JPanel implements Runnable {
     public void paintComponent(Graphics g) {
         super.paintComponent(g);
         Graphics2D g2 = (Graphics2D) g;
-
+        g2.setColor(Color.black);
         realCam.setWindowSize(this.getSize());
 
-        renderModelVertices(g2,selectedModel);
+        //renderModelVertices(g2,selectedModel);
         renderModelWireFrame(g2,selectedModel);
 
         g2.setColor(Color.black);
-        Point3D origin = realCam.RealCameraProjection(new Point3D(0,0,0.000000000000000000000000000000000000001));
-        Point originScreenCoord = new Point((int)(origin.getX()*(screenWidth/2.0) + (screenWidth/2.0)),(int)(origin.getY()*(screenHeight/2.0) + (screenHeight/2.0)));
-        g2.drawOval(originScreenCoord.x-5,originScreenCoord.y-5,10,10);
+        renderPoint(g2,new Point3D(0,0,0.0001));
+        g2.setColor(Color.blue);
+        renderPoint(g2,realCam.getLookPoint());
+        g2.setColor(Color.cyan);
+        renderPoint(g2,realCam.getLookPoint().addByPoint3D(realCam.getPosition()));
 
 
+    }
+
+    private void renderPoint(Graphics2D g2, Point3D point){
+        Point screenPoint = vertexToScreenPoint(point);
+        g2.drawOval(screenPoint.x-5,screenPoint.y-5,10,10);
     }
 
 
@@ -251,13 +226,13 @@ public class TestGame extends JPanel implements Runnable {
         int vertexCount = 0;
         for(Point3D vertex : model.getVertices()){
             Point toScreenPoint = vertexToScreenPoint(vertex);
+            double totalCount = ((double) model.getVertices().length / 255);
             vertexCount++;
+            g2.setColor(new Color((int) (vertexCount/totalCount),0,0));
             if(toScreenPoint.getX()<=0){
                 continue;
             }
-            double totalCount = ((double) model.getVertices().length / 255);
 
-            g2.setColor(new Color((int) (vertexCount/totalCount),0,0));
             g2.drawOval(toScreenPoint.x-5,toScreenPoint.y-5,10,10);
             //g2.drawString(("Point "+(vertexCount)),toScreenPoint.x+10,toScreenPoint.y+10);
         }

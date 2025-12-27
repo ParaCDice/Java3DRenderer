@@ -3,6 +3,7 @@ import java.awt.*;
 public class Camera {
 
     private final MatrixMath matMath = new MatrixMath();
+    private Point3D origin;
     private Point3D position;
     private Point3D lookPoint;
     private double fov;
@@ -15,22 +16,25 @@ public class Camera {
 
     public Camera(Dimension windowSize,double fov){
         setUpDir(new Point3D(0,1,0));
+        setOrigin(new Point3D(0,0,0));
         setPosition(new Point3D(0,0,0));
         setFov(fov);
         setLookPoint(new Point3D(0,0,1));
         setWindowSize(windowSize);
     }
 
-    public Camera(Dimension windowSize,double fov,Point3D position){
+    public Camera(Dimension windowSize,double fov,Point3D origin, Point3D position){
         setUpDir(new Point3D(0,1,0));
+        setOrigin(origin);
         setPosition(position);
         setFov(fov);
         setLookPoint(new Point3D(0,0,1));
         setWindowSize(windowSize);
     }
 
-    public Camera(Dimension windowSize,double fov,Point3D position,Point3D lookPoint){
+    public Camera(Dimension windowSize, double fov, Point3D origin, Point3D lookPoint,Point3D position){
         setUpDir(new Point3D(0,1,0));
+        setOrigin(origin);
         setPosition(position);
         setFov(fov);
         setLookPoint(lookPoint);
@@ -38,8 +42,8 @@ public class Camera {
     }
 
     private Point3D transformToViewSpace(Point3D pointToTransform){
-        Point3D toCameraPosOrigin = new Point3D(-position.getX(), -position.getY(), -position.getZ());
-        Point3D shouldDir = new Point3D(matMath.subtractMat(lookPoint.toColMatrix(),toCameraPosOrigin.toColMatrix()));
+        Point3D toCameraOrigin = new Point3D(-origin.getX(), -origin.getY(), -origin.getZ());
+        Point3D shouldDir = new Point3D(matMath.subtractMat(lookPoint.toColMatrix(), toCameraOrigin.toColMatrix()));
         Point3D lookDir = shouldDir.getNormalized(); //n
         Point3D camerasUpDir = matMath.crossProduct(getUpDir(), lookDir).getNormalized(); //u
         Point3D newYAxis = matMath.crossProduct(lookDir,camerasUpDir); //v
@@ -73,10 +77,11 @@ public class Camera {
     }
 
     public Point3D RealCameraProjection(Point3D point){
-        return projectToPerspective(transformToViewSpace(point));
+        Point3D newpoint = new Point3D(point.getX()- position.getX(),point.getY()-position.getY(),point.getZ()-position.getZ());
+        return projectToPerspective(transformToViewSpace(newpoint));
     }
 
-    public void MoveCameraWithLookPoint(Point3D point){
+    public void MovePositionWithLookPoint(Point3D point){
 
         double[][] translateMat = {
                 {1, 0, 0, point.getX()},
@@ -86,17 +91,16 @@ public class Camera {
         };
 
         setPosition(new Point3D(matMath.multiplyMat(translateMat, getPosition().toColMatrix())));
-        setLookPoint(new Point3D(matMath.multiplyMat(translateMat, getLookPoint().toColMatrix())));
+        setLookPoint(getLookPoint().addByPoint3D(getPosition()));
     }
 
-    public void MoveCameraWithoutLookPoint(Point3D point){
+    public void MovePosition(Point3D point){
         double[][] translateMat = {
                 {1, 0, 0, point.getX()},
                 {0, 1, 0, point.getY()},
                 {0, 0, 1, point.getZ()},
                 {0, 0, 0, 1}
         };
-
         setPosition(new Point3D(matMath.multiplyMat(translateMat, getPosition().toColMatrix())));
     }
 
@@ -109,6 +113,14 @@ public class Camera {
         };
 
         setLookPoint(new Point3D(matMath.multiplyMat(transformMat, getLookPoint().toColMatrix())));
+    }
+
+    public Point3D getOrigin() {
+        return origin;
+    }
+
+    public void setOrigin(Point3D origin) {
+        this.origin = origin;
     }
 
     public Point3D getPosition() {

@@ -106,6 +106,15 @@ public class Point3D{
         return(new Point3D((getX()-num),(getY()-num),(getZ()-num)));
     }
 
+    public Point3D toNegative(){
+        return new Point3D(-getX(),-getY(),-getZ());
+    }
+
+    public Point3D roundTo(double decimalPlaces){
+        double num = Math.pow(10,decimalPlaces);
+        return (new Point3D(((Math.round(getX()*num))/num), ((Math.round(getY()*num))/num), ((Math.round(getZ()*num))/num)));
+    }
+
     @Override
     public String toString() {
         return getClass().getName() + "[x=" + x + ",y=" + y + ",z=" + z + "]";

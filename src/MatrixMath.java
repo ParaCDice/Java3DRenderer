@@ -69,7 +69,7 @@ public class MatrixMath {
             for (int mat2Col = 0; mat2Col < mat2[0].length; mat2Col++) {
                 res[mat1Row][mat2Col] = 0;
                 for (int element = 0; element < mat1[0].length; element++) {
-                    res[mat1Row][mat2Col] += mat1[mat1Row][element] * mat2[element][mat2Col];
+                    res[mat1Row][mat2Col] += roundNumTo((mat1[mat1Row][element] * mat2[element][mat2Col]),4);
                 }
             }
         }
@@ -167,6 +167,11 @@ public class MatrixMath {
 
     public double dotProduct(Point3D point1, Point3D point2){
         return (point1.getX()*point2.getX())+(point1.getY()*point2.getY())+(point1.getZ()*point2.getZ());
+    }
+
+    public double roundNumTo(double num, int decimalPlaces){
+        double roundPlaces = Math.pow(10,decimalPlaces);
+        return (double) Math.round(num * roundPlaces) /roundPlaces;
     }
 
     public Point3D crossProduct(Point3D vectorOne, Point3D vectorTwo){

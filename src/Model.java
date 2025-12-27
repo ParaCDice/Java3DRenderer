@@ -1,4 +1,5 @@
 import java.awt.*;
+import java.util.Arrays;
 
 public class Model {
 
@@ -69,7 +70,8 @@ public class Model {
                 {0, 0, 0, 1}
         };
         double[][] convertedPointToMat = point.toColMatrix();
-        return new Point3D(matMath.multiplyMat(rotationXMat, convertedPointToMat));
+        Point3D returnPoint = new Point3D((matMath.multiplyMat(rotationXMat, convertedPointToMat))).roundTo(4);
+        return returnPoint;
     }
 
     private Point3D rotatePointY(Point3D point, double degrees) {
@@ -81,7 +83,8 @@ public class Model {
                 {0, 0, 0, 1}
         };
         double[][] convertedPointToMat = point.toColMatrix();
-        return new Point3D(matMath.multiplyMat(rotationYMat, convertedPointToMat));
+        Point3D returnPoint = new Point3D((matMath.multiplyMat(rotationYMat, convertedPointToMat))).roundTo(4);
+        return returnPoint;
     }
 
     private Point3D rotatePointZ(Point3D point, double degrees) {
@@ -93,7 +96,8 @@ public class Model {
                 {0, 0, 0, 1}
         };
         double[][] convertedPointToMat = point.toColMatrix();
-        return new Point3D(matMath.multiplyMat(rotationZMat, convertedPointToMat));
+        Point3D returnPoint = new Point3D((matMath.multiplyMat(rotationZMat, convertedPointToMat))).roundTo(4);
+        return returnPoint;
     }
 
     private Point3D translatePointOffset(Point3D point, Point3D offset) {
@@ -136,7 +140,7 @@ public class Model {
         for (int verticiesIndex = 0; verticiesIndex < vertices.length; verticiesIndex++) {
             verticesCopy[verticiesIndex] = rotatePointX(vertices[verticiesIndex],degrees);
         }
-        translate(new Point3D(originalPosition.getX(), originalPosition.getY(), originalPosition.getZ()));
+        translate(originalPosition);
         vertices = verticesCopy;
         totalRotationX += degrees;
     }

@@ -50,13 +50,7 @@ public class Menu {
         game2Button.addActionListener(_ -> System.exit(0));
         window.add(game2Button);
 
-        JLabel title = new JLabel("3d Renderer ?");
-        title.setFont(new Font("ComicSans",Font.BOLD,50));
-        FontRenderContext titleFRC = title.getFontMetrics(title.getFont()).getFontRenderContext();
-        int titleCenterX = (int) title.getFont().getStringBounds(title.getText(),titleFRC).getCenterX();
-        int titleWidth = (int) title.getFont().getStringBounds(title.getText(),titleFRC).getWidth();
-        int titleHeight = (int) title.getFont().getStringBounds(title.getText(),titleFRC).getHeight();
-        title.setBounds((windowWidth/2)-titleCenterX,((windowHeight/6)),titleWidth,titleHeight);
+        JLabel title = getJLabel(windowWidth, windowHeight);
         window.add(title);
 
         JPanel backGround = new JPanel();
@@ -67,6 +61,17 @@ public class Menu {
 
         window.setLocationRelativeTo(null);
         window.setVisible(true);
+    }
+
+    private JLabel getJLabel(int windowWidth, int windowHeight) {
+        JLabel title = new JLabel("3d Renderer ?");
+        title.setFont(new Font("ComicSans",Font.BOLD,50));
+        FontRenderContext titleFRC = title.getFontMetrics(title.getFont()).getFontRenderContext();
+        int titleCenterX = (int) title.getFont().getStringBounds(title.getText(),titleFRC).getCenterX();
+        int titleWidth = (int) title.getFont().getStringBounds(title.getText(),titleFRC).getWidth();
+        int titleHeight = (int) title.getFont().getStringBounds(title.getText(),titleFRC).getHeight();
+        title.setBounds((windowWidth /2)-titleCenterX,((windowHeight /6)),titleWidth,titleHeight);
+        return title;
     }
 
     /**

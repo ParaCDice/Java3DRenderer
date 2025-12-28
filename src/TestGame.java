@@ -3,7 +3,6 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Arrays;
 import java.util.Timer;
 import java.util.TimerTask;
 
@@ -12,6 +11,7 @@ public class TestGame extends JPanel implements Runnable {
     private final MouseHandler mouseInstance  = new MouseHandler();
     private BufferedImage stuff;
     private final Timer timer = new Timer();
+    private int frameCount = 1;
     private boolean canPress = true;
 
     private final int originalTileSize = 32;
@@ -33,6 +33,7 @@ public class TestGame extends JPanel implements Runnable {
 
     //3D shit lmao
     private WeakProjCamera weakCam;
+    private MatrixMath matrixMath = new MatrixMath();
     private Camera realCam;
     private int modelIndex = 0;
     private Model selectedModel, blenderCube, pomni, manModel;
@@ -40,6 +41,8 @@ public class TestGame extends JPanel implements Runnable {
     private double rotationY;
     private double rotationZ;
     private Point3D offset = new Point3D(0,0,0);
+    double fps = 0;
+    private long lastTime = 0;
 
 
     Thread gameThread;
@@ -107,10 +110,15 @@ public class TestGame extends JPanel implements Runnable {
 
     private void updateGameLogicLoop() {
         if(!ranOnce){
+            selectedModel = manModel;
+            selectedModel.rotateX(-90);
+            selectedModel.rotateY(180);
             setUpScene();
             ranOnce=true;
         }
         updateMouseCoords();
+
+
 
         rotationX=0;
         rotationY=0;
@@ -136,9 +144,9 @@ public class TestGame extends JPanel implements Runnable {
             double isKeyPadNine = keyboardInstance.isKeyAlreadyPressed(105) ? 1 : 0;
 
             realCam.MovePosition(new Point3D((isKeyPadRightArrow-isKeyPadLeftArrow),(isKeyPadDownArrow-isKeyPadUpArrow),(isKeyPadNine-isKeyPadSeven)));
-            System.out.println(realCam.getPosition());
+            System.out.println("cam pos: "+realCam.getPosition());
             realCam.MoveLookPoint(new Point3D((isRightArrow-isLeftArrow),(isDownArrow-isUpArrow),0));
-            System.out.println(realCam.getLookPoint());
+            System.out.println("look pos: "+realCam.getLookPoint());
 
 
 
@@ -150,6 +158,10 @@ public class TestGame extends JPanel implements Runnable {
 
             if(keyboardInstance.isKeyAlreadyPressed('q')==1){
                 selectedModel.resetToOrigin();
+            }
+
+            if(keyboardInstance.isKeyAlreadyPressed('r')==1){
+                realCam.setPosition(realCam.getOrigin());
             }
 
             int pressDelayMS = 100;
@@ -200,8 +212,8 @@ public class TestGame extends JPanel implements Runnable {
         g2.setColor(Color.black);
         realCam.setWindowSize(this.getSize());
 
-        //renderModelVertices(g2,selectedModel);
-        renderModelWireFrame(g2,selectedModel);
+        renderModelVertices(g2,selectedModel);
+        //renderModelWireFrame(g2,selectedModel);
 
         g2.setColor(Color.black);
         renderPoint(g2,new Point3D(0,0,0.0001));
@@ -211,6 +223,12 @@ public class TestGame extends JPanel implements Runnable {
         renderPoint(g2,realCam.getLookPoint().addByPoint3D(realCam.getPosition()));
 
 
+
+        fps = ((double) 1/(deltaTime.getNano()-lastTime))*1000000000;
+        fps = matrixMath.roundNumTo(fps,0);
+        g2.setColor(new Color(0,0,0));
+        g2.drawString("FPS: "+fps,10,10);
+        lastTime = deltaTime.getNano();
     }
 
     private void renderPoint(Graphics2D g2, Point3D point){
@@ -225,15 +243,15 @@ public class TestGame extends JPanel implements Runnable {
         }
         int vertexCount = 0;
         for(Point3D vertex : model.getVertices()){
-            Point toScreenPoint = vertexToScreenPoint(vertex);
+            Point3D translatedVertex = vertex.addByPoint3D(model.getPosition());
+            Point toScreenPoint = vertexToScreenPoint(translatedVertex);
             double totalCount = ((double) model.getVertices().length / 255);
             vertexCount++;
             g2.setColor(new Color((int) (vertexCount/totalCount),0,0));
             if(toScreenPoint.getX()<=0){
                 continue;
             }
-
-            g2.drawOval(toScreenPoint.x-5,toScreenPoint.y-5,10,10);
+            g2.drawOval(toScreenPoint.x-(10 /2),toScreenPoint.y-(10 /2), 10, 10);
             //g2.drawString(("Point "+(vertexCount)),toScreenPoint.x+10,toScreenPoint.y+10);
         }
     }
@@ -249,7 +267,9 @@ public class TestGame extends JPanel implements Runnable {
                 int[] faceYPoints = new int[0];
                 int facePointsCount = 0;
                 for(int vertexIndex : face){
-                    if(((int) vertexToScreenPoint(modelVertices[vertexIndex]).getX())<=0 || ((int) vertexToScreenPoint(modelVertices[vertexIndex]).getY())<=0){
+                    Point3D translatedVertex = modelVertices[vertexIndex].addByPoint3D(model.getPosition());
+                    Point screenPoint = vertexToScreenPoint(translatedVertex);
+                    if(((int) screenPoint.getX())<=0 || ((int) screenPoint.getY())<=0){
                         continue;
                     }
                     int[] faceXPointsCopy = new int[facePointsCount +1];
@@ -265,8 +285,8 @@ public class TestGame extends JPanel implements Runnable {
                         }
                     }
                     facePointsCount++;
-                    faceXPointsCopy[faceXPoints.length] = (int) vertexToScreenPoint(modelVertices[vertexIndex]).getX();
-                    faceYPointsCopy[faceYPoints.length] = (int) vertexToScreenPoint(modelVertices[vertexIndex]).getY();
+                    faceXPointsCopy[faceXPoints.length] = (int) screenPoint.getX();
+                    faceYPointsCopy[faceYPoints.length] = (int) screenPoint.getY();
                     faceXPoints = faceXPointsCopy;
                     faceYPoints = faceYPointsCopy;
                 }
@@ -277,6 +297,9 @@ public class TestGame extends JPanel implements Runnable {
 
     public Point vertexToScreenPoint(Point3D vertex){
         Point3D convertedPoint = realCam.RealCameraProjection(vertex);
+        if((vertex.getZ()<realCam.getPosition().getZ())){
+            System.out.println("huh");
+        }
         if((convertedPoint.getX()>1.5 || convertedPoint.getX()<-1.5) || (convertedPoint.getY()>1.5 || convertedPoint.getY()<-1.5) || (convertedPoint.getZ()>1.5 || convertedPoint.getZ()<-1.5) || (vertex.getZ()<realCam.getPosition().getZ())){
             return new Point(-1,-1);
         }

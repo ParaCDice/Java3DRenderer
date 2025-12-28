@@ -110,6 +110,14 @@ public class Point3D{
         return new Point3D(-getX(),-getY(),-getZ());
     }
 
+    public double distanceFrom(Point3D point){
+        return Math.sqrt(
+                ((getX())*(point.getX()))+
+                ((getY())*(point.getY()))+
+                ((getZ())*(point.getZ()))
+        );
+    }
+
     public Point3D roundTo(double decimalPlaces){
         double num = Math.pow(10,decimalPlaces);
         return (new Point3D(((Math.round(getX()*num))/num), ((Math.round(getY()*num))/num), ((Math.round(getZ()*num))/num)));

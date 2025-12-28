@@ -135,47 +135,33 @@ public class Model {
 
     public void rotateX(double degrees) {
         Point3D[] verticesCopy = getVertices();
-        Point3D originalPosition = getPosition();
-        translate(new Point3D(-getPosition().getX(), -getPosition().getY(), -getPosition().getZ()));
         for (int verticiesIndex = 0; verticiesIndex < vertices.length; verticiesIndex++) {
             verticesCopy[verticiesIndex] = rotatePointX(vertices[verticiesIndex],degrees);
         }
-        translate(originalPosition);
         vertices = verticesCopy;
         totalRotationX += degrees;
     }
 
     public void rotateY(double degrees) {
         Point3D[] verticesCopy = getVertices();
-        Point3D originalPosition = getPosition();
-        translate(new Point3D(-getPosition().getX(), -getPosition().getY(), -getPosition().getZ()));
         for (int verticiesIndex = 0; verticiesIndex < vertices.length; verticiesIndex++) {
             verticesCopy[verticiesIndex] = rotatePointY(vertices[verticiesIndex],degrees);
         }
-        translate(originalPosition);
         vertices = verticesCopy;
         totalRotationY += degrees;
     }
 
     public void rotateZ(double degrees) {
         Point3D[] verticesCopy = vertices;
-        Point3D originalPosition = position;
-        translate(new Point3D(-getPosition().getX(), -getPosition().getY(), -getPosition().getZ()));
         for (int verticiesIndex = 0; verticiesIndex < vertices.length; verticiesIndex++) {
             verticesCopy[verticiesIndex] = rotatePointZ(vertices[verticiesIndex],degrees);
         }
-        translate(originalPosition);
         vertices = verticesCopy;
         totalRotationZ += degrees;
     }
 
     public void translate(Point3D offset) {
-        Point3D[] verticesCopy = vertices;
-        for (int verticiesIndex = 0; verticiesIndex < vertices.length; verticiesIndex++) {
-            verticesCopy[verticiesIndex] = translatePointOffset(vertices[verticiesIndex],offset);
-        }
         position = new Point3D(matMath.addMat(offset.toColMatrix(), (position.toColMatrix())));
-        vertices = verticesCopy;
     }
 
     public void unUniformScale(Point3D scaleFactor) {
@@ -195,6 +181,7 @@ public class Model {
     }
 
     public void resetToOrigin() {
+        System.out.println(new Point3D(-getPosition().getX(),-getPosition().getY(),-getPosition().getZ()));
         translate(new Point3D(-getPosition().getX(),-getPosition().getY(),-getPosition().getZ()));
     }
 

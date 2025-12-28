@@ -1,8 +1,8 @@
-import java.awt.*;
+import java.util.*;
 
 public class MatrixMath {
 
-    public double[][] addMat(double mat1[][], double mat2[][]){
+    public double[][] addMat(double[][] mat1, double[][] mat2){
         if(mat1.length != mat2.length && mat1[0].length != mat2[0].length){
             return new double[0][0];
         }
@@ -15,7 +15,7 @@ public class MatrixMath {
         return res;
     }
 
-    public double[][] subtractMat(double mat1[][], double mat2[][]){
+    public double[][] subtractMat(double[][] mat1, double[][] mat2){
         if(mat1.length != mat2.length && mat1[0].length != mat2[0].length){
             return new double[0][0];
         }
@@ -28,7 +28,7 @@ public class MatrixMath {
         return res;
     }
 
-    public double[][] makeMatNegative(double mat[][]){
+    public double[][] makeMatNegative(double[][] mat){
         double[][] res = new double[mat[0].length][mat.length];
         for (int matRow = 0; matRow < mat.length; matRow++) {
             for (int element = 0; element < mat[0].length; element++) {
@@ -38,7 +38,7 @@ public class MatrixMath {
         return res;
     }
 
-    public double[][] scalarMultMat(double mat[][],double scalar){
+    public double[][] scalarMultMat(double[][] mat, double scalar){
         double[][] res = new double[mat[0].length][mat.length];
         for (int matRow = 0; matRow < mat.length; matRow++) {
             for (int element = 0; element < mat[0].length; element++) {
@@ -49,7 +49,7 @@ public class MatrixMath {
     }
 
 
-    public double[][] transposeMat(double mat[][]){
+    public double[][] transposeMat(double[][] mat){
         double[][] res = new double[mat[0].length][mat.length];
         for (int matRow = 0; matRow < mat.length; matRow++) {
             for (int element = 0; element < mat[0].length; element++) {
@@ -59,7 +59,7 @@ public class MatrixMath {
         return res;
     }
 
-    public double[][] multiplyMat(double mat1[][], double mat2[][])
+    public double[][] multiplyMat(double[][] mat1, double[][] mat2)
     {
         if(mat1[0].length!=mat2.length){
             return new double[0][0];
@@ -69,8 +69,25 @@ public class MatrixMath {
             for (int mat2Col = 0; mat2Col < mat2[0].length; mat2Col++) {
                 res[mat1Row][mat2Col] = 0;
                 for (int element = 0; element < mat1[0].length; element++) {
-                    res[mat1Row][mat2Col] += roundNumTo((mat1[mat1Row][element] * mat2[element][mat2Col]),4);
+                    res[mat1Row][mat2Col] += roundNumTo((mat1[mat1Row][element] * mat2[element][mat2Col]), 4);
                 }
+            }
+        }
+        return res;
+    }
+
+    public double[] flattenMat(double[][] mat){
+        return Arrays.stream(mat).flatMapToDouble(Arrays::stream).toArray();
+    }
+
+    public double[][] inflateMat(double[] mat, int col){
+        if(mat.length%col!=0){
+            throw new IllegalArgumentException("col is invalid, col: "+col);
+        }
+        double [][] res = new double[mat.length/col][col];
+        for (int row = 0; row < mat.length/ col; row++) {
+            for (int column = 0; column < col; column++) {
+                res[row][column] = mat[(row*col)+column];
             }
         }
         return res;
@@ -92,7 +109,7 @@ public class MatrixMath {
 
 
     //STOLE THIS FROM GEEKS4GEEKS LOL (I'm not smart enough to figure this out on my own ;-;)
-    private double findMatDeterminant(double mat[][], int n)
+    private double findMatDeterminant(double[][] mat, int n)
     {
         int index;
         double num1, num2, total = 1,det=1;// Initialize result
